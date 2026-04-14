@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Notare</title>
+<style>
+:root {
+  --g900:#07090A; --g800:#0D1114; --g700:#111820;
+  --g600:#16202A; --g500:#1C2C38;
+  --accent:#00E87A; --accent2:#00C464;
+  --accentGlow:rgba(0,232,122,0.15);
+  --accentGlowStrong:rgba(0,232,122,0.28);
+  --text:#EEF2F0; --text2:#7A9E8A; --text3:#3D5A48;
+  --border:rgba(0,232,122,0.09); --borderHover:rgba(0,232,122,0.28);
+  --amber:#261A06; --amberText:#C9A040;
+  --r:18px; --rsm:12px;
+}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--g900);color:var(--text);display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:430px;min-height:100vh;background:var(--g800);overflow-x:hidden}
+.screen{display:none;animation:fadeUp .26s cubic-bezier(.2,.8,.3,1)}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* HEADER */
+.hdr{background:linear-gradient(155deg,var(--g600) 0%,var(--g700) 100%);padding:2.25rem 1.75rem 1.75rem;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,var(--accentGlow) 0%,transparent 70%);top:-100px;right:-80px;pointer-events:none}
+.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem}
+.logo-icon{width:40px;height:40px;border-radius:12px;background:var(--accentGlow);border:1px solid var(--borderHover);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:22px;height:22px}
+.logo-name{font-size:22px;font-weight:800;color:var(--text);letter-spacing:.07em}
+.logo-tag{font-size:10px;color:var(--text3);letter-spacing:.15em;margin-top:1px;font-weight:500}
+.hdr-resto{font-size:15px;color:var(--text2);font-weight:500}
+.hdr-sm{background:var(--g700);padding:1rem 1.5rem;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.hdr-sm .logo-name{font-size:16px}
+.btn-back{width:34px;height:34px;border-radius:10px;flex-shrink:0;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.btn-back:hover{color:var(--text);border-color:var(--borderHover)}
+
+/* PROGRESS */
+.progress{display:flex;gap:6px;margin-bottom:2rem}
+.pdot{height:3px;flex:1;border-radius:2px;background:var(--g500);transition:background .4s}
+.pdot.done{background:var(--accent)}
+
+/* BODY */
+.body{padding:1.75rem 1.75rem 2.5rem}
+.question{font-size:23px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:6px}
+.qsub{font-size:14px;color:var(--text3);margin-bottom:2.25rem}
+
+/* LANG */
+.lang-row{display:flex;justify-content:flex-end;gap:6px;margin-bottom:1.5rem}
+.lang-btn{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text3);transition:all .15s;letter-spacing:.04em}
+.lang-btn.active{background:var(--accentGlow);border-color:var(--borderHover);color:var(--accent)}
+
+/* BUTTONS */
+.btn{width:100%;border:none;border-radius:var(--r);padding:17px 20px;font-size:15px;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Inter',sans-serif;letter-spacing:.02em}
+.btn:active{transform:scale(.975)}
+.btn-p{background:var(--accent);color:#030805;margin-bottom:12px;box-shadow:0 0 28px var(--accentGlow)}
+.btn-p:hover{background:#12f08a;box-shadow:0 0 36px var(--accentGlowStrong)}
+.btn-p:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-s{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-s:hover{border-color:var(--borderHover);color:var(--text);background:rgba(255,255,255,.03)}
+.btn-g{background:#4285F4;color:white;margin-bottom:10px;box-shadow:0 0 20px rgba(66,133,244,.2)}
+.btn-g:hover{background:#5294f5}
+.btn-ghost{background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;width:100%;padding:10px;font-family:'Inter',sans-serif;transition:color .15s}
+.btn-ghost:hover{color:var(--text2)}
+
+/* CATS */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.75rem}
+.cat-btn{background:var(--g600);border:1px solid var(--border);border-radius:var(--r);padding:18px 8px 14px;text-align:center;cursor:pointer;transition:all .2s}
+.cat-btn:hover{border-color:var(--borderHover);background:var(--g500)}
+.cat-btn.sel-pos{background:rgba(0,232,122,.1);border-color:var(--accent);box-shadow:0 0 16px var(--accentGlow)}
+.cat-btn.sel-neg{background:rgba(212,90,58,.08);border-color:#C04830}
+.cat-icon{font-size:28px;display:block;margin-bottom:8px}
+.cat-lbl{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:.04em}
+.cat-btn.sel-pos .cat-lbl{color:var(--accent)}
+.cat-btn.sel-neg .cat-lbl{color:#C04830}
+
+/* CHIP */
+.chip{background:var(--amber);border:1px solid rgba(201,160,64,.15);border-radius:var(--rsm);padding:12px 16px;font-size:13px;color:var(--amberText);margin-bottom:1.75rem;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+
+/* TEMPLATES */
+.tpl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.tpl-item{background:var(--g600);border:1px solid var(--border);border-radius:var(--rsm);padding:14px 40px 14px 16px;cursor:pointer;font-size:13px;color:var(--text2);line-height:1.6;transition:all .2s;position:relative;font-weight:400}
+.tpl-item:hover{border-color:var(--borderHover);color:var(--text);background:var(--g500)}
+.tpl-item.sel{background:rgba(0,232,122,.07);border-color:var(--accent);color:var(--text);box-shadow:0 0 14px var(--accentGlow)}
+.tpl-item.sel::after{content:'✓';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:700;font-size:15px}
+.tpl-divider{text-align:center;font-size:12px;color:var(--text3);margin:12px 0}
+textarea{width:100%;min-height:88px;background:var(--g600);border:1px solid var(--border);border-radius:var(--rsm);padding:14px 16px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);resize:none;margin-bottom:1.5rem;transition:border-color .2s;line-height:1.6}
+textarea::placeholder{color:var(--text3)}
+textarea:focus{outline:none;border-color:var(--borderHover);box-shadow:0 0 0 3px var(--accentGlow)}
+
+/* SUCCESS */
+.success-wrap{padding:3rem 1.75rem 2rem;text-align:center}
+.success-ring{width:88px;height:88px;border-radius:50%;background:rgba(0,232,122,.08);border:1px solid var(--borderHover);display:flex;align-items:center;justify-content:center;margin:0 auto 1.75rem;box-shadow:0 0 50px var(--accentGlow)}
+.success-title{font-size:28px;font-weight:800;color:var(--text);margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:2.25rem}
+.star-row{display:flex;justify-content:center;gap:8px;margin-bottom:1.75rem}
+.star{font-size:26px;opacity:0;animation:starPop .35s cubic-bezier(.2,.8,.3,1) forwards}
+.star:nth-child(1){animation-delay:.08s}.star:nth-child(2){animation-delay:.18s}.star:nth-child(3){animation-delay:.28s}.star:nth-child(4){animation-delay:.38s}.star:nth-child(5){animation-delay:.48s}
+@keyframes starPop{from{opacity:0;transform:scale(.3) rotate(-25deg)}65%{opacity:1;transform:scale(1.3) rotate(6deg)}to{opacity:1;transform:scale(1)}}
+
+/* GLOBE TEASER */
+.globe-teaser{background:var(--g600);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;cursor:pointer;text-align:left;transition:all .2s;width:100%;position:relative;overflow:hidden}
+.globe-teaser::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,var(--accentGlow),transparent 60%);opacity:0;transition:opacity .25s}
+.globe-teaser:hover{border-color:var(--borderHover)}.globe-teaser:hover::before{opacity:1}
+.gt-flags{font-size:20px;letter-spacing:5px;margin-bottom:12px;display:block}
+.gt-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px}
+.gt-sub{font-size:13px;color:var(--text2);line-height:1.55}
+.gt-arrow{float:right;color:var(--accent);font-size:20px}
+
+/* GLOBE SCREEN */
+.globe-hdr{background:var(--g900);padding:1.25rem 1.5rem;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border)}
+.globe-hdr-back{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.globe-hdr-back:hover{color:var(--text);border-color:var(--borderHover)}
+.globe-hdr-title{font-size:16px;font-weight:700;color:var(--text)}
+.globe-hdr-sub{font-size:12px;color:var(--text3);margin-top:2px}
+
+#globe-wrap{width:100%;height:360px;background:#000208;position:relative;overflow:hidden;cursor:grab;border-bottom:1px solid var(--border)}
+#globe-wrap:active{cursor:grabbing}
+#globe-wrap canvas{display:block;width:100%!important;height:100%!important}
+
+.globe-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,2,8,.82);border:1px solid var(--border);border-radius:20px;padding:7px 16px;font-size:11px;color:var(--text3);white-space:nowrap;pointer-events:none;font-weight:500;letter-spacing:.04em;backdrop-filter:blur(8px)}
+.country-popup{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(0,2,8,.9);border:1px solid var(--borderHover);border-radius:12px;padding:9px 18px;font-size:14px;font-weight:700;color:var(--text);display:none;white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px);box-shadow:0 0 24px var(--accentGlow)}
+
+.globe-body{padding:1.5rem 1.75rem 2.5rem;background:var(--g800)}
+.msg-compose{background:var(--g600);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;margin-bottom:1.5rem;display:none}
+.msg-compose-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px}
+.msg-compose textarea{min-height:72px;margin-bottom:12px}
+.section-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+.msg-feed{display:flex;flex-direction:column;gap:8px}
+.msg-card{background:var(--g600);border:1px solid var(--border);border-radius:var(--rsm);padding:13px 15px;transition:all .4s}
+.msg-card.fresh{background:rgba(0,232,122,.06);border-color:rgba(0,232,122,.22);box-shadow:0 0 14px var(--accentGlow)}
+.msg-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.msg-flag{font-size:18px;line-height:1}
+.msg-country{font-size:14px;font-weight:700;color:var(--text)}
+.msg-time{font-size:11px;color:var(--text3);margin-left:auto;font-weight:500}
+.msg-text{font-size:13px;color:var(--text2);line-height:1.55}
+
+.powered{text-align:center;font-size:11px;color:var(--text3);padding:1.75rem 0 1rem;letter-spacing:.05em;font-weight:500}
+.powered span{color:var(--accent);font-weight:700}
+
+/* Loading overlay */
+#globe-loading{position:absolute;inset:0;background:#000208;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:10;transition:opacity .6s}
+#globe-loading.hidden{opacity:0;pointer-events:none}
+.loading-logo{font-size:18px;font-weight:800;color:var(--accent);letter-spacing:.08em}
+.loading-bar-wrap{width:160px;height:2px;background:var(--g600);border-radius:2px;overflow:hidden}
+.loading-bar{height:100%;background:var(--accent);border-radius:2px;width:0%;transition:width .3s}
+.loading-sub{font-size:11px;color:var(--text3);letter-spacing:.06em}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- S1 -->
+<div class="screen active" id="s1">
+  <div class="hdr">
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00E87A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      </div>
+      <div><div class="logo-name">notare</div><div class="logo-tag">NOTA · AVALIA · PARTILHA</div></div>
+    </div>
+    <div class="hdr-resto" id="resto-name">Restaurante Exemplo — Sintra</div>
+  </div>
+  <div class="body">
+    <div class="lang-row">
+      <button class="lang-btn active" onclick="setLang('pt',this)">PT</button>
+      <button class="lang-btn" onclick="setLang('en',this)">EN</button>
+    </div>
+    <div class="progress"><div class="pdot done"></div><div class="pdot"></div><div class="pdot"></div></div>
+    <div class="question" id="t-q1">A sua visita foi uma boa experiência?</div>
+    <div class="qsub" id="t-q1s">Leva menos de 30 segundos</div>
+    <button class="btn btn-p" onclick="go('s2-pos')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="t-yes">Sim, adorei</span>
+    </button>
+    <button class="btn btn-s" onclick="go('s2-neg')"><span id="t-no">Não totalmente</span></button>
+  </div>
+  <div class="powered">powered by <span>notare</span></div>
+</div>
+
+<!-- S2-POS -->
+<div class="screen" id="s2-pos">
+  <div class="hdr-sm"><button class="btn-back" onclick="go('s1')">←</button><div class="logo-name">notare</div></div>
+  <div class="body">
+    <div class="progress"><div class="pdot done"></div><div class="pdot done"></div><div class="pdot"></div></div>
+    <div class="question" id="t-q2p">O que mais gostou?</div>
+    <div class="qsub" id="t-q2ps">Pode selecionar mais de um</div>
+    <div class="cat-grid">
+      <div class="cat-btn" onclick="togCat(this,'pos')"><span class="cat-icon">🍽️</span><span class="cat-lbl" id="t-food">Comida</span></div>
+      <div class="cat-btn" onclick="togCat(this,'pos')"><span class="cat-icon">👨‍🍳</span><span class="cat-lbl" id="t-service">Serviço</span></div>
+      <div class="cat-btn" onclick="togCat(this,'pos')"><span class="cat-icon">✨</span><span class="cat-lbl" id="t-ambiance">Ambiente</span></div>
+    </div>
+    <button class="btn btn-p" id="nb-pos" onclick="go('s3-tpl')" disabled><span id="t-cont">Continuar</span> →</button>
+  </div>
+</div>
+
+<!-- S2-NEG -->
+<div class="screen" id="s2-neg">
+  <div class="hdr-sm"><button class="btn-back" onclick="go('s1')">←</button><div class="logo-name">notare</div></div>
+  <div class="body">
+    <div class="progress"><div class="pdot done"></div><div class="pdot done"></div><div class="pdot"></div></div>
+    <div class="chip">🔒 <span id="t-chip">O seu feedback vai direto ao responsável — não ao Google</span></div>
+    <div class="question" id="t-q2n">O que podemos melhorar?</div>
+    <div class="qsub" id="t-q2ns">A sua opinião ajuda-nos a crescer</div>
+    <div class="cat-grid">
+      <div class="cat-btn" onclick="togCat(this,'neg')"><span class="cat-icon">🍽️</span><span class="cat-lbl" id="t-food2">Comida</span></div>
+      <div class="cat-btn" onclick="togCat(this,'neg')"><span class="cat-icon">👨‍🍳</span><span class="cat-lbl" id="t-service2">Serviço</span></div>
+      <div class="cat-btn" onclick="togCat(this,'neg')"><span class="cat-icon">✨</span><span class="cat-lbl" id="t-ambiance2">Ambiente</span></div>
+    </div>
+    <button class="btn btn-p" id="nb-neg" onclick="go('s4-internal')" disabled><span id="t-send">Enviar ao responsável</span></button>
+  </div>
+</div>
+
+<!-- S3 -->
+<div class="screen" id="s3-tpl">
+  <div class="hdr-sm"><button class="btn-back" onclick="go('s2-pos')">←</button><div class="logo-name">notare</div></div>
+  <div class="body">
+    <div class="progress"><div class="pdot done"></div><div class="pdot done"></div><div class="pdot done"></div></div>
+    <div class="question" id="t-q3">Escolha um modelo</div>
+    <div class="qsub" id="t-q3s">Ou escreva o seu próprio comentário</div>
+    <div class="tpl-list" id="tpl-list">
+      <div class="tpl-item" onclick="selTpl(this)">Excelente refeição! O serviço foi impecável e a comida deliciosa. Voltarei com certeza.</div>
+      <div class="tpl-item" onclick="selTpl(this)">Uma experiência memorável. Ambiente acolhedor e pratos de grande qualidade. Recomendo!</div>
+      <div class="tpl-item" onclick="selTpl(this)">Ótimo restaurante em Sintra! Atendimento simpático e comida fantástica. Nota 5 estrelas.</div>
+    </div>
+    <div class="tpl-divider">— <span id="t-or">ou escreva o seu</span> —</div>
+    <textarea id="custom-text" placeholder="Descreva a sua experiência..."></textarea>
+    <button class="btn btn-g" onclick="publishGoogle()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      <span id="t-pub">Publicar no Google</span>
+    </button>
+    <button class="btn-ghost" onclick="go('s4-google')"><span id="t-skip">Continuar sem publicar</span></button>
+  </div>
+</div>
+
+<!-- S4-GOOGLE -->
+<div class="screen" id="s4-google">
+  <div class="success-wrap">
+    <div class="star-row"><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span></div>
+    <div class="success-ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#00E87A" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="success-title" id="t-thx">Obrigado!</div>
+    <div class="success-sub" id="t-thxs">O Google foi aberto com o seu comentário pronto a publicar. A sua opinião faz toda a diferença.</div>
+    <button class="globe-teaser" onclick="go('s5-globe')">
+      <span class="gt-arrow">→</span>
+      <span class="gt-flags">🇵🇹 🇫🇷 🇯🇵 🇧🇷 🇺🇸 🇩🇪</span>
+      <div class="gt-title" id="t-gt">Deixe a sua marca no globo</div>
+      <div class="gt-sub" id="t-gts">Veja de onde vêm os outros visitantes e deixe uma mensagem para o mundo</div>
+    </button>
+  </div>
+  <div class="powered">powered by <span>notare</span></div>
+</div>
+
+<!-- S4-INTERNAL -->
+<div class="screen" id="s4-internal">
+  <div class="success-wrap">
+    <div class="success-ring" style="background:rgba(192,72,48,.08);border-color:rgba(192,72,48,.3);box-shadow:0 0 40px rgba(192,72,48,.12)">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#C04830" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="success-title" id="t-fb">Feedback enviado</div>
+    <div class="success-sub" id="t-fbs">O responsável vai receber o seu retorno diretamente. Obrigado por nos ajudar a melhorar.</div>
+    <button class="btn btn-p" onclick="go('s3-tpl')" style="margin-bottom:14px;"><span id="t-goog">Deixar avaliação no Google mesmo assim</span></button>
+    <button class="globe-teaser" onclick="go('s5-globe')">
+      <span class="gt-arrow">→</span>
+      <span class="gt-flags">🇵🇹 🇫🇷 🇯🇵 🇧🇷 🇺🇸 🇩🇪</span>
+      <div class="gt-title" id="t-gt2">Deixe a sua marca no globo</div>
+      <div class="gt-sub" id="t-gts2">Veja de onde vêm os outros visitantes</div>
+    </button>
+  </div>
+  <div class="powered">powered by <span>notare</span></div>
+</div>
+
+<!-- S5: GLOBE -->
+<div class="screen" id="s5-globe">
+  <div class="globe-hdr">
+    <button class="globe-hdr-back" onclick="go('s4-google')">←</button>
+    <div><div class="globe-hdr-title">Notare Globe</div><div class="globe-hdr-sub" id="t-glob-sub">Visitantes do mundo inteiro</div></div>
+  </div>
+  <div id="globe-wrap">
+    <div id="globe-loading">
+      <div class="loading-logo">notare</div>
+      <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+      <div class="loading-sub" id="t-loading">A carregar o globo...</div>
+    </div>
+    <div class="globe-hint" id="t-hint">Arraste para rodar · Clique no seu país</div>
+    <div class="country-popup" id="country-popup"></div>
+  </div>
+  <div class="globe-body">
+    <div class="msg-compose" id="msg-compose">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="msg-compose-title" id="msg-compose-title" style="margin-bottom:0;">—</div>
+        <button onclick="cancelMsg()" id="btn-cancel-msg" style="background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;color:var(--text3);font-size:12px;padding:5px 12px;cursor:pointer;font-family:inherit;letter-spacing:.03em;">× <span id="t-change">Mudar país</span></button>
+      </div>
+      <textarea id="msg-ta" placeholder="Ex: Vim de Lisboa, adorei os pastéis de nata!"></textarea>
+      <button class="btn btn-p" onclick="submitMsg()"><span id="t-pubmsg">Publicar mensagem</span></button>
+    </div>
+    <div class="section-label" id="t-recent">Mensagens recentes</div>
+    <div class="msg-feed" id="msg-feed">
+      <div class="msg-card"><div class="msg-top"><span class="msg-flag">🇫🇷</span><span class="msg-country">França</span><span class="msg-time">2 min</span></div><div class="msg-text">Incrível! A melhor refeição de toda a viagem a Portugal.</div></div>
+      <div class="msg-card"><div class="msg-top"><span class="msg-flag">🇯🇵</span><span class="msg-country">Japão</span><span class="msg-time">1h</span></div><div class="msg-text">Beautiful place, amazing food. Definitely coming back!</div></div>
+      <div class="msg-card"><div class="msg-top"><span class="msg-flag">🇩🇪</span><span class="msg-country">Alemanha</span><span class="msg-time">3h</span></div><div class="msg-text">Wunderbar! Wir kommen definitiv wieder.</div></div>
+      <div class="msg-card"><div class="msg-top"><span class="msg-flag">🇧🇷</span><span class="msg-country">Brasil</span><span class="msg-time">5h</span></div><div class="msg-text">Que lugar incrível! Comida deliciosa e povo simpático.</div></div>
+      <div class="msg-card"><div class="msg-top"><span class="msg-flag">🇺🇸</span><span class="msg-country">EUA</span><span class="msg-time">7h</span></div><div class="msg-text">Hidden gem in Sintra. Best meal we had in Europe!</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ════════════════════════
+   CONFIG
+════════════════════════ */
+const RESTAURANT_NAME   = "Restaurante Exemplo — Sintra";
+const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=COLOCA_AQUI_O_PLACE_ID";
+
+document.getElementById('resto-name').textContent = RESTAURANT_NAME;
+
+/* ════════════════════════
+   TRANSLATIONS
+════════════════════════ */
+const T = {
+  pt: {
+    'q1':'A sua visita foi uma boa experiência?','q1s':'Leva menos de 30 segundos',
+    'yes':'Sim, adorei','no':'Não totalmente',
+    'q2p':'O que mais gostou?','q2ps':'Pode selecionar mais de um',
+    'food':'Comida','service':'Serviço','ambiance':'Ambiente',
+    'cont':'Continuar','chip':'O seu feedback vai direto ao responsável — não ao Google',
+    'q2n':'O que podemos melhorar?','q2ns':'A sua opinião ajuda-nos a crescer',
+    'send':'Enviar ao responsável','q3':'Escolha um modelo',
+    'q3s':'Ou escreva o seu próprio comentário','or':'ou escreva o seu',
+    'pub':'Publicar no Google','skip':'Continuar sem publicar',
+    'thx':'Obrigado!','thxs':'O Google foi aberto com o seu comentário pronto a publicar. A sua opinião faz toda a diferença.',
+    'gt':'Deixe a sua marca no globo','gts':'Veja de onde vêm os outros visitantes e deixe uma mensagem para o mundo',
+    'fb':'Feedback enviado','fbs':'O responsável vai receber o seu retorno diretamente. Obrigado por nos ajudar a melhorar.',
+    'goog':'Deixar avaliação no Google mesmo assim',
+    'gt2':'Deixe a sua marca no globo','gts2':'Veja de onde vêm os outros visitantes',
+    'glob-sub':'Visitantes do mundo inteiro','loading':'A carregar o globo...',
+    'hint':'Arraste · Scroll para zoom · Clique no país',
+    'pubmsg':'Publicar mensagem','recent':'Mensagens recentes',
+    'msg-ta':'Ex: Vim de Lisboa, adorei os pastéis de nata!',
+    'your-msg':'a sua mensagem','change':'Mudar país',
+  },
+  en: {
+    'q1':'Was your visit a great experience?','q1s':'Takes less than 30 seconds',
+    'yes':'Yes, I loved it','no':'Not entirely',
+    'q2p':'What did you enjoy most?','q2ps':'You can select more than one',
+    'food':'Food','service':'Service','ambiance':'Ambiance',
+    'cont':'Continue','chip':'Your feedback goes directly to the manager — not to Google',
+    'q2n':'What can we improve?','q2ns':'Your opinion helps us grow',
+    'send':'Send to manager','q3':'Choose a template',
+    'q3s':'Or write your own comment','or':'or write your own',
+    'pub':'Publish on Google','skip':'Continue without publishing',
+    'thx':'Thank you!','thxs':'Google was opened with your review ready to publish. Your opinion makes all the difference.',
+    'gt':'Leave your mark on the globe','gts':'See where other visitors come from and leave a message for the world',
+    'fb':'Feedback sent','fbs':'The manager will receive your feedback directly. Thank you for helping us improve.',
+    'goog':'Leave a Google review anyway',
+    'gt2':'Leave your mark on the globe','gts2':'See where other visitors come from',
+    'glob-sub':'Visitors from around the world','loading':'Loading the globe...',
+    'hint':'Drag · Scroll to zoom · Click country',
+    'pubmsg':'Publish message','recent':'Recent messages',
+    'msg-ta':'E.g: Came from London, loved the food!',
+    'your-msg':'your message','change':'Change country',
+  }
+};
+
+let lang = 'pt';
+function setLang(l, btn) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const t = T[l];
+  Object.keys(t).forEach(k => {
+    const el = document.getElementById('t-' + k);
+    if (el) el.textContent = t[k];
+  });
+  document.getElementById('custom-text').placeholder = l==='pt'?'Descreva a sua experiência...':'Describe your experience...';
+  document.getElementById('msg-ta').placeholder = t['msg-ta'];
+}
+
+/* ════════════════════════
+   NAV
+════════════════════════ */
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if (id === 's5-globe') setTimeout(initGlobe, 60);
+}
+
+function togCat(el, flow) {
+  el.classList.toggle(flow==='pos'?'sel-pos':'sel-neg');
+  const any = el.closest('.cat-grid').querySelector('.sel-pos,.sel-neg');
+  document.getElementById('nb-'+flow).disabled = !any;
+}
+function selTpl(el) {
+  document.querySelectorAll('.tpl-item').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('custom-text').value='';
+}
+function publishGoogle() {
+  window.open(GOOGLE_REVIEW_URL,'_blank');
+  go('s4-google');
+}
+
+/* ════════════════════════════════════════
+   GLOBE 3D — Texture satellite réaliste
+════════════════════════════════════════ */
+const PINS = [
+  {name:'Portugal',        flag:'🇵🇹', lat:39.4,  lon:-8.2},
+  {name:'França',          flag:'🇫🇷', lat:46.2,  lon:2.2},
+  {name:'Espanha',         flag:'🇪🇸', lat:40.4,  lon:-3.7},
+  {name:'Alemanha',        flag:'🇩🇪', lat:51.2,  lon:10.4},
+  {name:'Itália',          flag:'🇮🇹', lat:41.9,  lon:12.5},
+  {name:'UK',              flag:'🇬🇧', lat:51.5,  lon:-0.1},
+  {name:'Holanda',         flag:'🇳🇱', lat:52.3,  lon:5.3},
+  {name:'Bélgica',         flag:'🇧🇪', lat:50.5,  lon:4.5},
+  {name:'Suíça',           flag:'🇨🇭', lat:46.8,  lon:8.2},
+  {name:'Suécia',          flag:'🇸🇪', lat:60.1,  lon:18.6},
+  {name:'Noruega',         flag:'🇳🇴', lat:60.5,  lon:8.5},
+  {name:'Polónia',         flag:'🇵🇱', lat:51.9,  lon:19.1},
+  {name:'Grécia',          flag:'🇬🇷', lat:39.1,  lon:21.8},
+  {name:'Turquia',         flag:'🇹🇷', lat:38.9,  lon:35.2},
+  {name:'Rússia',          flag:'🇷🇺', lat:61.5,  lon:90.0},
+  {name:'EUA',             flag:'🇺🇸', lat:37.1,  lon:-95.7},
+  {name:'Canadá',          flag:'🇨🇦', lat:56.1,  lon:-106.3},
+  {name:'México',          flag:'🇲🇽', lat:23.6,  lon:-102.6},
+  {name:'Brasil',          flag:'🇧🇷', lat:-14.2, lon:-51.9},
+  {name:'Argentina',       flag:'🇦🇷', lat:-38.4, lon:-63.6},
+  {name:'Chile',           flag:'🇨🇱', lat:-35.7, lon:-71.5},
+  {name:'Colômbia',        flag:'🇨🇴', lat:4.6,   lon:-74.3},
+  {name:'Marrocos',        flag:'🇲🇦', lat:31.8,  lon:-7.1},
+  {name:'Egito',           flag:'🇪🇬', lat:26.0,  lon:30.8},
+  {name:'África do Sul',   flag:'🇿🇦', lat:-30.6, lon:22.9},
+  {name:'Nigéria',         flag:'🇳🇬', lat:9.1,   lon:8.7},
+  {name:'Quénia',          flag:'🇰🇪', lat:-0.0,  lon:37.9},
+  {name:'Israel',          flag:'🇮🇱', lat:31.0,  lon:34.9},
+  {name:'Arábia Saudita',  flag:'🇸🇦', lat:23.9,  lon:45.1},
+  {name:'Emirados Árabes', flag:'🇦🇪', lat:24.0,  lon:54.4},
+  {name:'Índia',           flag:'🇮🇳', lat:20.6,  lon:78.9},
+  {name:'China',           flag:'🇨🇳', lat:35.9,  lon:104.2},
+  {name:'Japão',           flag:'🇯🇵', lat:36.2,  lon:138.3},
+  {name:'Coreia do Sul',   flag:'🇰🇷', lat:35.9,  lon:127.8},
+  {name:'Tailândia',       flag:'🇹🇭', lat:15.9,  lon:100.9},
+  {name:'Vietname',        flag:'🇻🇳', lat:14.1,  lon:108.3},
+  {name:'Singapura',       flag:'🇸🇬', lat:1.3,   lon:103.8},
+  {name:'Indonésia',       flag:'🇮🇩', lat:-2.5,  lon:117.9},
+  {name:'Austrália',       flag:'🇦🇺', lat:-25.3, lon:133.8},
+  {name:'Nova Zelândia',   flag:'🇳🇿', lat:-40.9, lon:174.9},
+  {name:'África do Sul',   flag:'🇿🇦', lat:-30.6, lon:22.9},
+];
+
+const VISITED = new Set([0,1,3,15,18,32]);
+let globeReady=false, selectedPin=null;
+let scene, camera, renderer, globeGroup, cloudMesh;
+let isDrag=false, prevX=0, prevY=0, velX=0;
+let autoRot=true, pinDots=[], raycaster, mouse;
+
+function ll2v(lat,lon,r){
+  const phi=(90-lat)*Math.PI/180, theta=(lon+180)*Math.PI/180;
+  return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi), r*Math.sin(phi)*Math.sin(theta));
+}
+
+function setLoadingProgress(pct, text) {
+  document.getElementById('loading-bar').style.width = pct+'%';
+  if(text) document.getElementById('t-loading').textContent = text;
+}
+
+function initGlobe() {
+  if (globeReady) return;
+  globeReady = true;
+
+  const wrap = document.getElementById('globe-wrap');
+  const W = wrap.clientWidth || 430;
+  const H = 360;
+
+  scene  = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(40, W/H, 0.01, 1000);
+  camera.position.z = 2.7;
+
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(W,H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0x000208,1);
+  wrap.insertBefore(renderer.domElement, wrap.firstChild);
+
+  setLoadingProgress(15, lang==='en'?'Building stars...':'A criar as estrelas...');
+
+  /* Stars */
+  const sg=new THREE.BufferGeometry(), sp=[];
+  for(let i=0;i<3500;i++){
+    const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(18+Math.random()*22);
+    sp.push(v.x,v.y,v.z);
+  }
+  sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+  scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:0.035,transparent:true,opacity:0.85,sizeAttenuation:true})));
+
+  /* Milky way */
+  const mg=new THREE.BufferGeometry(),mp=[];
+  for(let i=0;i<1200;i++){
+    const t=Math.random()*Math.PI*2, r=12+Math.random()*6;
+    mp.push(Math.cos(t)*r,(Math.random()-.5)*2.5,Math.sin(t)*r);
+  }
+  mg.setAttribute('position',new THREE.Float32BufferAttribute(mp,3));
+  scene.add(new THREE.Points(mg,new THREE.PointsMaterial({color:0x88aaff,size:0.018,transparent:true,opacity:0.25})));
+
+  setLoadingProgress(30, lang==='en'?'Positioning lights...':'A posicionar as luzes...');
+
+  /* Lights */
+  scene.add(new THREE.AmbientLight(0x223344,0.9));
+  const sun=new THREE.DirectionalLight(0xfff8e8,2.4);
+  sun.position.set(5,2,3);
+  scene.add(sun);
+  const fill=new THREE.DirectionalLight(0x2244aa,0.5);
+  fill.position.set(-5,-2,-3);
+  scene.add(fill);
+
+  globeGroup=new THREE.Group();
+  scene.add(globeGroup);
+
+  setLoadingProgress(45, lang==='en'?'Loading Earth texture...':'A carregar textura da Terra...');
+
+  /* Load real Earth texture from NASA CDN */
+  const loader = new THREE.TextureLoader();
+  loader.crossOrigin = 'anonymous';
+
+  /* We use a reliable public domain Earth texture */
+  const earthTexURL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_atmos_2048.jpg';
+  const earthBumpURL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_normal_2048.jpg';
+  const earthSpecURL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_specular_2048.jpg';
+  const cloudsURL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/earth_clouds_1024.png';
+
+  let loaded = 0;
+  const onLoad = () => {
+    loaded++;
+    setLoadingProgress(45 + loaded*12, '');
+  };
+
+  const earthTex  = loader.load(earthTexURL,  onLoad, undefined, () => onLoad());
+  const earthBump = loader.load(earthBumpURL, onLoad, undefined, () => onLoad());
+  const earthSpec = loader.load(earthSpecURL, onLoad, undefined, () => onLoad());
+  const cloudsTex = loader.load(cloudsURL,    onLoad, undefined, () => onLoad());
+
+  earthTex.anisotropy  = renderer.capabilities.getMaxAnisotropy();
+  earthBump.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  /* Earth sphere */
+  const earthMat = new THREE.MeshPhongMaterial({
+    map:        earthTex,
+    bumpMap:    earthBump,
+    bumpScale:  0.012,
+    specularMap:earthSpec,
+    specular:   new THREE.Color(0x3366aa),
+    shininess:  22,
+  });
+  globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1,128,64), earthMat));
+
+  /* Clouds */
+  cloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.013,64,32),
+    new THREE.MeshLambertMaterial({map:cloudsTex,transparent:true,opacity:0.48,depthWrite:false})
+  );
+  globeGroup.add(cloudMesh);
+
+  /* Atmosphere */
+  globeGroup.add(new THREE.Mesh(
+    new THREE.SphereGeometry(1.07,32,32),
+    new THREE.MeshPhongMaterial({color:0x55aaff,transparent:true,opacity:0.06,side:THREE.FrontSide})
+  ));
+  globeGroup.add(new THREE.Mesh(
+    new THREE.SphereGeometry(1.03,32,32),
+    new THREE.MeshLambertMaterial({color:0x0033bb,transparent:true,opacity:0.1,side:THREE.BackSide})
+  ));
+
+  setLoadingProgress(90, lang==='en'?'Placing countries...':'A colocar os países...');
+
+  /* Pins */
+  raycaster=new THREE.Raycaster();
+  mouse=new THREE.Vector2();
+
+  PINS.forEach((pin,i)=>{
+    const isV=VISITED.has(i);
+    const dot=new THREE.Mesh(
+      new THREE.SphereGeometry(isV?0.030:0.020,12,12),
+      new THREE.MeshPhongMaterial({
+        color:isV?0x00E87A:0xffffff,
+        emissive:isV?0x009944:0x111111,
+        shininess:120,transparent:true,opacity:isV?1:0.5
+      })
+    );
+    dot.position.copy(ll2v(pin.lat,pin.lon,1.03));
+    dot.userData={pin,index:i,isVisited:isV};
+    globeGroup.add(dot);
+    pinDots.push(dot);
+    if(isV){
+      const ring=new THREE.Mesh(
+        new THREE.RingGeometry(0.038,0.058,20),
+        new THREE.MeshBasicMaterial({color:0x00E87A,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false})
+      );
+      ring.position.copy(ll2v(pin.lat,pin.lon,1.032));
+      ring.lookAt(new THREE.Vector3(0,0,0));
+      ring.userData.isPulse=true;
+      globeGroup.add(ring);
+    }
+  });
+
+  setLoadingProgress(100,'');
+  setTimeout(()=>{
+    const l=document.getElementById('globe-loading');
+    if(l) l.classList.add('hidden');
+    setTimeout(()=>l&&(l.style.display='none'),700);
+  },400);
+
+  /* Events */
+  const cvs=renderer.domElement;
+  let autoRotTimer=null;
+  function resetAutoRot(){
+    autoRot=false;
+    clearTimeout(autoRotTimer);
+    autoRotTimer=setTimeout(()=>autoRot=true,4000);
+  }
+
+  /* Mouse drag */
+  cvs.addEventListener('mousedown',e=>{
+    isDrag=false;prevX=e.clientX;prevY=e.clientY;velX=0;
+    resetAutoRot();
+  });
+  cvs.addEventListener('mousemove',e=>{
+    if(!(e.buttons&1))return;
+    const dx=e.clientX-prevX,dy=e.clientY-prevY;
+    if(Math.abs(dx)+Math.abs(dy)>2)isDrag=true;
+    velX=dx*.005;
+    globeGroup.rotation.y+=velX;
+    globeGroup.rotation.x=Math.max(-1.1,Math.min(1.1,globeGroup.rotation.x+dy*.003));
+    prevX=e.clientX;prevY=e.clientY;
+    resetAutoRot();
+  });
+  cvs.addEventListener('mouseup',()=>resetAutoRot());
+
+  /* Mouse wheel zoom */
+  cvs.addEventListener('wheel',e=>{
+    e.preventDefault();
+    camera.position.z=Math.max(1.4,Math.min(5.0,camera.position.z+e.deltaY*0.004));
+    resetAutoRot();
+  },{passive:false});
+
+  /* Touch drag + pinch zoom */
+  let lastPinchDist=null;
+  cvs.addEventListener('touchstart',e=>{
+    isDrag=false;velX=0;
+    if(e.touches.length===1){
+      prevX=e.touches[0].clientX;prevY=e.touches[0].clientY;
+    } else if(e.touches.length===2){
+      const dx=e.touches[0].clientX-e.touches[1].clientX;
+      const dy=e.touches[0].clientY-e.touches[1].clientY;
+      lastPinchDist=Math.sqrt(dx*dx+dy*dy);
+    }
+    resetAutoRot();
+  },{passive:true});
+
+  cvs.addEventListener('touchmove',e=>{
+    e.preventDefault();
+    if(e.touches.length===1){
+      const dx=e.touches[0].clientX-prevX,dy=e.touches[0].clientY-prevY;
+      if(Math.abs(dx)+Math.abs(dy)>2)isDrag=true;
+      velX=dx*.005;
+      globeGroup.rotation.y+=velX;
+      globeGroup.rotation.x=Math.max(-1.1,Math.min(1.1,globeGroup.rotation.x+dy*.003));
+      prevX=e.touches[0].clientX;prevY=e.touches[0].clientY;
+    } else if(e.touches.length===2){
+      const dx=e.touches[0].clientX-e.touches[1].clientX;
+      const dy=e.touches[0].clientY-e.touches[1].clientY;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(lastPinchDist){
+        const delta=lastPinchDist-dist;
+        camera.position.z=Math.max(1.4,Math.min(5.0,camera.position.z+delta*0.008));
+        isDrag=true;
+      }
+      lastPinchDist=dist;
+    }
+    resetAutoRot();
+  },{passive:false});
+
+  cvs.addEventListener('touchend',e=>{
+    if(e.touches.length<2)lastPinchDist=null;
+    resetAutoRot();
+  });
+
+  cvs.addEventListener('click',onGlobeClick);
+
+  animate();
+}
+
+function onGlobeClick(e){
+  if(isDrag)return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  mouse.x= ((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  /* Tolérance adaptée au zoom — plus on est proche plus c'est précis */
+  const tol = Math.max(0.03, camera.position.z * 0.018);
+  raycaster.params.Points = {threshold: tol};
+  /* Agrandir temporairement les pins pour faciliter le clic */
+  pinDots.forEach(d=>d.scale.setScalar(camera.position.z < 2.2 ? 1.8 : 1));
+  const hits=raycaster.intersectObjects(pinDots);
+  pinDots.forEach(d=>{ if(!d.userData.isVisited) d.scale.setScalar(1); });
+  if(!hits.length)return;
+  const{pin,index}=hits[0].object.userData;
+  VISITED.add(index);
+  const dot=hits[0].object;
+  dot.material.color.setHex(0x00E87A);
+  dot.material.emissive.setHex(0x009944);
+  dot.material.opacity=1;
+  dot.scale.setScalar(1.8);
+  setTimeout(()=>dot.scale.setScalar(1),380);
+  selectedPin=pin;
+  const popup=document.getElementById('country-popup');
+  popup.textContent=pin.flag+' '+pin.name;
+  popup.style.display='block';
+  setTimeout(()=>popup.style.display='none',2800);
+  const compose=document.getElementById('msg-compose');
+  document.getElementById('msg-compose-title').textContent=pin.flag+' '+pin.name+' — '+(lang==='en'?'your message':'a sua mensagem');
+  document.getElementById('msg-ta').placeholder=T[lang]['msg-ta'];
+  compose.style.display='block';
+  setTimeout(()=>compose.scrollIntoView({behavior:'smooth',block:'nearest'}),120);
+}
+
+function cancelMsg(){
+  document.getElementById('msg-compose').style.display='none';
+  document.getElementById('msg-ta').value='';
+  selectedPin=null;
+}
+
+function submitMsg(){
+  if(!selectedPin)return;
+  const msg=document.getElementById('msg-ta').value.trim();
+  const feed=document.getElementById('msg-feed');
+  const el=document.createElement('div');
+  el.className='msg-card fresh';
+  el.innerHTML=`<div class="msg-top"><span class="msg-flag">${selectedPin.flag}</span><span class="msg-country">${selectedPin.name}</span><span class="msg-time">${lang==='en'?'just now':'agora'}</span></div>${msg?`<div class="msg-text">${msg}</div>`:''}`;
+  feed.insertBefore(el,feed.firstChild);
+  document.getElementById('msg-ta').value='';
+  document.getElementById('msg-compose').style.display='none';
+  selectedPin=null;
+  setTimeout(()=>el.classList.remove('fresh'),3500);
+}
+
+let tA=0;
+function animate(){
+  requestAnimationFrame(animate);
+  tA+=0.016;
+  if(autoRot){velX*=0.95;globeGroup.rotation.y+=0.0020+velX*0.1;}
+  if(cloudMesh)cloudMesh.rotation.y+=0.0003;
+  pinDots.forEach(()=>{});
+  if(globeGroup){
+    globeGroup.children.forEach(c=>{
+      if(c.userData?.isPulse){
+        c.material.opacity=0.28+0.30*Math.sin(tA*2.3);
+        c.scale.setScalar(1+0.1*Math.sin(tA*2.3));
+      }
+    });
+  }
+  renderer.render(scene,camera);
+}
+</script>
+</body>
+</html>
